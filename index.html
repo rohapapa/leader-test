@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>리더로의 적응력 테스트</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f4f6f4;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0;
+  }
+  .container {
+    width: 100%;
+    max-width: 680px;
+    min-height: 100vh;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .header {
+    background: #2e7d3e;
+    color: #fff;
+    padding: 20px 24px 16px;
+  }
+  .header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .header .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .progress-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: #fff;
+    border-radius: 3px;
+    transition: width 0.35s ease;
+  }
+  .progress-label {
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    white-space: nowrap;
+  }
+
+  /* Situation box */
+  .situation {
+    background: #2e7d3e;
+    color: #fff;
+    margin: 20px 20px 0;
+    border-radius: 10px;
+    padding: 20px 22px;
+    font-size: 15px;
+    line-height: 1.75;
+    text-align: center;
+  }
+
+  /* Options */
+  .options {
+    padding: 20px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .option-btn {
+    width: 100%;
+    background: #fff;
+    border: 1.5px solid #d0d8d0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #222;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .option-btn:hover {
+    border-color: #2e7d3e;
+    background: #f0f7f0;
+  }
+  .option-btn.selected {
+    border-color: #2e7d3e;
+    background: #e8f4eb;
+  }
+  .option-letter {
+    font-weight: 700;
+    color: #2e7d3e;
+    min-width: 18px;
+    font-size: 15px;
+  }
+  .option-text { flex: 1; }
+
+  /* Nav buttons */
+  .nav {
+    padding: 0 20px 32px;
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+  }
+  .btn-prev {
+    flex: 1;
+    padding: 14px;
+    border: 1.5px solid #ccc;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 15px;
+    color: #555;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.15s;
+  }
+  .btn-prev:hover { background: #f5f5f5; }
+  .btn-next {
+    flex: 2;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #2e7d3e;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-next:hover { background: #246232; }
+  .btn-next:disabled { background: #aaa; cursor: not-allowed; }
+
+  /* Start screen */
+  #start-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 40px 28px;
+    text-align: center;
+  }
+  .start-icon {
+    width: 72px;
+    height: 72px;
+    background: #e8f4eb;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .start-icon svg { width: 36px; height: 36px; }
+  #start-screen h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a3d20;
+    margin-bottom: 12px;
+  }
+  #start-screen p {
+    font-size: 15px;
+    color: #555;
+    line-height: 1.75;
+    margin-bottom: 32px;
+  }
+  .start-info {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 32px;
+    width: 100%;
+  }
+  .info-card {
+    flex: 1;
+    background: #f4f8f4;
+    border-radius: 10px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .info-card .num { font-size: 22px; font-weight: 700; color: #2e7d3e; }
+  .info-card .lbl { font-size: 12px; color: #777; margin-top: 2px; }
+  .btn-start {
+    width: 100%;
+    padding: 16px;
+    background: #2e7d3e;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-start:hover { background: #246232; }
+
+  /* Result screen */
+  #result-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 36px 24px 40px;
+    text-align: center;
+  }
+  .result-badge {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: #e8f4eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    border: 4px solid #2e7d3e;
+  }
+  .result-score {
+    font-size: 36px;
+    font-weight: 700;
+    color: #2e7d3e;
+  }
+  .result-score-label {
+    font-size: 13px;
+    color: #777;
+  }
+  .result-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a3d20;
+    margin: 16px 0 8px;
+  }
+  .result-desc {
+    font-size: 15px;
+    color: #444;
+    line-height: 1.75;
+    margin-bottom: 28px;
+  }
+  .result-meter-wrap {
+    width: 100%;
+    background: #eee;
+    border-radius: 8px;
+    height: 12px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .result-meter-fill {
+    height: 100%;
+    border-radius: 8px;
+    background: #2e7d3e;
+    transition: width 0.8s ease;
+  }
+  .result-range-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #999;
+    margin-bottom: 32px;
+  }
+  .grade-cards {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .grade-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1.5px solid #e0e8e0;
+    background: #fff;
+  }
+  .grade-row.current {
+    border-color: #2e7d3e;
+    background: #e8f4eb;
+  }
+  .grade-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ccc;
+    flex-shrink: 0;
+  }
+  .grade-row.current .grade-dot { background: #2e7d3e; }
+  .grade-name { font-weight: 700; font-size: 14px; color: #333; flex: 1; text-align: left; }
+  .grade-row.current .grade-name { color: #1a3d20; }
+  .grade-range { font-size: 12px; color: #888; }
+  .btn-retry {
+    width: 100%;
+    padding: 15px;
+    border: 1.5px solid #2e7d3e;
+    border-radius: 12px;
+    background: #fff;
+    color: #2e7d3e;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-retry:hover { background: #f0f7f0; }
+
+  /* Quiz screen hidden */
+  #quiz-screen { display: none; flex-direction: column; min-height: 100vh; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div class="start-icon">
+      <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="18" cy="10" r="5" stroke="#2e7d3e" stroke-width="2.5" fill="none"/>
+        <path d="M8 30c0-5.523 4.477-10 10-10s10 4.477 10 10" stroke="#2e7d3e" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path d="M26 16l3 3-5 5" stroke="#2e7d3e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2>리더로의 적응력 테스트</h2>
+    <p>실제 리더십 상황에서 나는 어떻게 반응하는가?<br>12개 상황 문항에 솔직하게 답해주세요.</p>
+    <div class="start-info">
+      <div class="info-card"><div class="num">12</div><div class="lbl">문항 수</div></div>
+      <div class="info-card"><div class="num">~5분</div><div class="lbl">소요 시간</div></div>
+      <div class="info-card"><div class="num">5단계</div><div class="lbl">결과 등급</div></div>
+    </div>
+    <button class="btn-start" onclick="startTest()">테스트 시작하기</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <div class="header">
+      <h1 id="q-header">리더로의 적응력 테스트</h1>
+      <div class="progress-row">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <span class="progress-label" id="progress-label">1 / 12</span>
+      </div>
+    </div>
+    <div class="situation" id="situation-text"></div>
+    <div class="options" id="options-wrap"></div>
+    <div class="nav">
+      <button class="btn-prev" id="btn-prev" onclick="prevQ()">이전</button>
+      <button class="btn-next" id="btn-next" onclick="nextQ()" disabled>다음</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="result-badge">
+      <div>
+        <div class="result-score" id="result-score">0</div>
+        <div class="result-score-label">점</div>
+      </div>
+    </div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-desc" id="result-desc"></div>
+    <div class="result-meter-wrap">
+      <div class="result-meter-fill" id="result-meter" style="width:50%"></div>
+    </div>
+    <div class="result-range-labels"><span>-24점</span><span>0점</span><span>+24점</span></div>
+    <div class="grade-cards" id="grade-cards"></div>
+    <button class="btn-retry" onclick="retryTest()">다시 테스트하기</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    situation: "리더로서 구성원들에게 최대한 친절하게 말하고 있지만 별 반응이 없다. 구성원들이 직장생활에 어려운 점이 없는지 면담을 통해 묻고 있지만, 나의 노력에 별 다른 관심을 보이지 않는다. 게다가 업무 처리 속도가 급속하게 저하되고 있다.",
+    options: [
+      { label: "A", text: "획일적인 업무수행 방법의 사용을 강조하고, 과제 완수의 필요성을 강조한다.", score: 2 },
+      { label: "B", text: "구성원들과 대화하려는 자세를 갖고, 현재 상황에 강력히 개입하려고 하지 않는다.", score: -1 },
+      { label: "C", text: "구성원들과 함께 의견을 나누어 보고 나서 목표를 설정한다.", score: 1 },
+      { label: "D", text: "의도적으로 아무런 개입을 하지 않는다.", score: -2 }
+    ]
+  },
+  {
+    situation: "부서의 성과가 눈에 띌 정도로 상승하고 있다. 리더로서 모든 구성원들에게 자신이 맡고 있는 업무의 책임과 성과 평가의 기준을 잘 알고 있는지 지속적으로 확인해 오고 있다.",
+    options: [
+      { label: "A", text: "구성원들과 업무 외적으로 친근한 관계를 가지기 시작한다. 그러나 모든 구성원 각자가 자신의 책임과 성과 평가 기준을 잘 알고 있는지 계속 확인한다.", score: 2 },
+      { label: "B", text: "이렇다 할 새로운 행동을 하지 않는다.", score: -2 },
+      { label: "C", text: "구성원들에게 스스로 중요한 존재들이라는 것을 느끼도록 하고 부서 업무에 대한 참여의식을 갖도록 하기 위해 할 수 있는 일을 다 한다.", score: 1 },
+      { label: "D", text: "업무수행 과제의 중요성과 최종 기한의 엄수를 강조한다.", score: -1 }
+    ]
+  },
+  {
+    situation: "부서의 업무 성과와 구성원들 간의 관계가 좋다. 리더로서 구성원들이 스스로 문제를 해결할 수 없어도 별 다른 개입 없이 보통 구성원들이 하는 대로 내버려두고 있다.",
+    options: [
+      { label: "A", text: "구성원들의 문제해결 활동에 적극적으로 참여한다.", score: 1 },
+      { label: "B", text: "구성원들이 노력하여 스스로 문제를 해결해 내도록 내버려둔다.", score: -1 },
+      { label: "C", text: "구성원들이 한 일을 수정하기 위해 신속하고 단호하게 지시한다.", score: -2 },
+      { label: "D", text: "구성원들의 문제해결에 대한 노력을 격려하고 필요한 사항을 지원해 준다.", score: 2 }
+    ]
+  },
+  {
+    situation: "리더로서 현재 부서에 중요한 변화가 필요하다고 생각하고 있다. 구성원들은 좋은 성과를 내고 있으며, 이들도 역시 변화의 필요성을 공감하고 있다.",
+    options: [
+      { label: "A", text: "변화를 이끌어 가는데 있어서 너무 지시적이지 않도록 구성원들의 의견을 듣는다.", score: 1 },
+      { label: "B", text: "변화를 미리 예고하고 엄격한 감독 하에 변화를 실천해 나간다.", score: -2 },
+      { label: "C", text: "구성원들에게 자신의 변화 방향을 스스로 설정하여 가도록 허용한다.", score: 2 },
+      { label: "D", text: "구성원들의 변화에 대한 의견들을 통합하여 리더로서 지시한다.", score: -1 }
+    ]
+  },
+  {
+    situation: "구성원들의 성과가 지난 몇 달 동안 계속 떨어지고 있다. 이들은 목표 달성에 별 관심이 없다. 과거 비슷한 경우에 구성원들에게 책임이나 역할을 다시 정하는 일이 크게 도움이 되었다. 정해진 시간에 맞춰 과업을 수행하도록 지속적으로 주의를 환기시킬 필요가 있다.",
+    options: [
+      { label: "A", text: "구성원으로 하여금 스스로 과업수행 방향을 설정하여 가도록 허용한다.", score: -2 },
+      { label: "B", text: "구성원들의 의견을 통합하여 업무를 지시한 후, 목표가 달성되고 있는지의 여부를 자주 살펴본다.", score: 1 },
+      { label: "C", text: "구성원들에게 책임과 역할을 다시 정해주고 주의 깊게 감독한다.", score: 2 },
+      { label: "D", text: "책임과 역할을 결정하는데 있어서 너무 지시적이 되지 않도록 구성원들의 의견을 듣는다.", score: -1 }
+    ]
+  },
+  {
+    situation: "효율적으로 잘 운영되고 있는 부서의 리더로 지금 막 부임해왔다. 알아보니 전임 리더가 이 부서를 엄격하게 관리해왔다. 부서의 높은 생산성은 계속 유지하면서 엄격하지 않고 따뜻한 분위기를 만들고 싶다.",
+    options: [
+      { label: "A", text: "구성원들에게 스스로 중요한 존재들이라는 것을 느끼도록 하고 부서 업무에 대한 참여의식을 갖도록 하기 위해 할 수 있는 일을 다 한다.", score: -1 },
+      { label: "B", text: "업무수행 과제의 중요성과 최종 기한의 엄수를 강조한다.", score: 1 },
+      { label: "C", text: "의도적으로 아무런 개입을 하지 않는다.", score: -2 },
+      { label: "D", text: "구성원들의 의견을 통합하여 업무를 지시한 후, 목표가 달성되고 있는지의 여부를 자주 살펴본다.", score: 2 }
+    ]
+  },
+  {
+    situation: "구성원들이 열심히 일하여 부서의 성과가 계속 좋은 편이다. 그러나 리더로서 구성원들에게 생소하게 느껴질 구조적인 변화를 고려하고 있다. 구성원들도 변화해야 할 점에 대해 여러 의견을 내고 있다.",
+    options: [
+      { label: "A", text: "변화가 가능한 한계를 명확히 정하고 주의 깊게 감독한다.", score: -2 },
+      { label: "B", text: "구성원들의 의견을 통합하여 변화 방향을 결정한 후, 구체적 실행방법은 구성원들에게 권한위임 한다.", score: 2 },
+      { label: "C", text: "구성원들의 의견을 통합하여 변화 방향을 결정한 후, 구성원들의 실행을 계속 통제한다.", score: -1 },
+      { label: "D", text: "부서의 성과가 계속 좋기 때문에 발생하는 문제점들에 대해서는 그대로 내버려둔다.", score: 1 }
+    ]
+  },
+  {
+    situation: "구성원들의 업무 성과와 대인관계가 매우 좋다. 그러나 구성원들이 리더의 조직관리 능력에 대해 약간 불안해 하고 있다.",
+    options: [
+      { label: "A", text: "구성원들이 노력하여 스스로 문제를 해결해 내도록 내버려둔다.", score: 2 },
+      { label: "B", text: "상황에 대하여 구성원들과 먼저 협의하고 나서 필요한 변화를 주도한다.", score: -1 },
+      { label: "C", text: "구성원들이 명확하게 정해진 방식대로 업무를 수행하도록 다양한 조치를 취한다.", score: -2 },
+      { label: "D", text: "구성원들에게 지시적이지 않고 지원적 자세를 갖지만, 업무수행 과제의 중요성과 최종 기한의 엄수를 강조한다.", score: 1 }
+    ]
+  },
+  {
+    situation: "이미 프로젝트를 진행되고 있는 TFT의 리더가 되었다. 문제는 이 TFT가 최종 기한을 훨씬 넘도록 결과를 만들지 못하고 있다는 점이다. 확인해보니 구성원들은 유능한데 목표가 불명확하고, 정기 미팅의 출석률도 나쁘며, 사교적인 모임으로 변모하고 있다.",
+    options: [
+      { label: "A", text: "구성원들이 노력하여 스스로 문제를 해결해 내도록 내버려둔다.", score: -2 },
+      { label: "B", text: "구성원들의 의견을 통합하여 업무를 지시한 후, 목표가 달성되고 있는지의 여부를 자주 살펴본다.", score: 1 },
+      { label: "C", text: "목표를 다시 설정하고 주의 깊게 감독한다.", score: 2 },
+      { label: "D", text: "목표를 다시 설정하는데 구성원들이 참여하기를 제안한다.", score: -1 }
+    ]
+  },
+  {
+    situation: "부서의 구성원들 모두가 역량이 양호한 편이다. 최근에 리더로서 다시 만들어 배포한 작업표준에 대해 구성원들이 무시하고 있다.",
+    options: [
+      { label: "A", text: "작업표준을 다시 확정하는데 있어서 구성원들이 의견을 내고 변경하는 것을 허용한다.", score: 1 },
+      { label: "B", text: "작업표준을 다시 확정하고 주의 깊게 감독한다.", score: -2 },
+      { label: "C", text: "구성원들이 작업표준을 따르도록 강요하지 않고 내버려둔다.", score: -1 },
+      { label: "D", text: "구성원들의 의견을 통합하여 새로운 작업표준을 확정하고, 주의 깊게 감독한다.", score: 2 }
+    ]
+  },
+  {
+    situation: "새로운 부서의 리더로 승진했다. 전임 리더는 구성원들이 하는 일에 개입하지 않았다. 구성원들은 업무를 잘 처리해 왔고, 구성원들 간의 인간관계도 좋다.",
+    options: [
+      { label: "A", text: "구성원들이 정해진 방법대로 작업하도록 다양한 조치를 취한다.", score: -2 },
+      { label: "B", text: "구성원들을 의사결정 과정에 참여시키고, 이 과정에서 공헌을 하면 인정과 칭찬을 한다.", score: 2 },
+      { label: "C", text: "구성원들과 과거의 업무 성과에 대하여 토의한 후, 새로운 과업수행의 필요성을 검토한다.", score: -1 },
+      { label: "D", text: "계속해서 개입하지 않고 모든 일을 구성원들에게 맡겨 버린다.", score: 1 }
+    ]
+  },
+  {
+    situation: "부서의 구성원들은 모두 유능하고 작년까지 구성원들 간 화합하여 놀라운 성과를 기록했다. 그러나 최근에 구성원들 간 팀워크에 문제가 생겼다고 한다.",
+    options: [
+      { label: "A", text: "구성원들과 함께 해결책을 면밀히 검토해 본 후, 새로운 업무수행 방법을 검토한다.", score: -1 },
+      { label: "B", text: "구성원들로 하여금 팀워크 문제를 스스로 해결해 가도록 개입하지 않는다.", score: 2 },
+      { label: "C", text: "신속하고 단호하게 새로운 업무수행 방법을 지시한다.", score: -2 },
+      { label: "D", text: "구성원들과 문제해결을 위한 토의를 하고, 구성원들이 필요로 하는 사항을 지원한다.", score: 1 }
+    ]
+  }
+];
+
+const grades = [
+  { min: 17, max: 24, label: "탁월한 적응력", desc: "상황에 따라 리더십 스타일을 매우 유연하게 조정합니다. 구성원의 역량과 상황을 정확히 읽고 최적의 리더십을 발휘하는 탁월한 적응력을 갖추고 있습니다." },
+  { min: 9,  max: 16, label: "우수한 적응력", desc: "대부분의 리더십 상황에서 적절하게 대응합니다. 상황 판단력이 높으며, 조금 더 다양한 경험을 통해 탁월한 수준으로 발전할 수 있습니다." },
+  { min: 1,  max: 8,  label: "보통 수준의 적응력", desc: "기본적인 리더십 적응력을 갖추고 있지만, 일부 상황에서 판단이 아쉬울 때가 있습니다. 상황별 리더십 원칙을 학습하면 빠르게 향상될 수 있습니다." },
+  { min: -7, max: 0,  label: "적응력 개발 필요", desc: "리더십 상황 판단에 있어 개선이 필요합니다. 구성원의 역량 수준과 상황에 맞는 리더십 스타일을 체계적으로 학습하는 것을 권장합니다." },
+  { min: -24, max: -8, label: "적응력 향상 시급", desc: "리더십 상황 대응 방식에 전반적인 점검이 필요합니다. 상황적 리더십 모델에 대한 심층적인 학습과 코칭을 통해 큰 발전을 이룰 수 있습니다." }
+];
+
+let current = 0;
+let answers = new Array(12).fill(null);
+
+function startTest() {
+  document.getElementById('start-screen').style.display = 'none';
+  const qs = document.getElementById('quiz-screen');
+  qs.style.display = 'flex';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('q-header').textContent = `리더로의 적응력 테스트 (${current+1}/12)`;
+  document.getElementById('progress-fill').style.width = ((current+1)/12*100) + '%';
+  document.getElementById('progress-label').textContent = `${current+1} / 12`;
+  document.getElementById('situation-text').textContent = q.situation;
+
+  const wrap = document.getElementById('options-wrap');
+  wrap.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (answers[current] === i ? ' selected' : '');
+    btn.innerHTML = `<span class="option-letter">${opt.label}</span><span class="option-text">${opt.text}</span>`;
+    btn.onclick = () => selectOption(i);
+    wrap.appendChild(btn);
+  });
+
+  document.getElementById('btn-prev').style.visibility = current === 0 ? 'hidden' : 'visible';
+  document.getElementById('btn-next').textContent = current === 11 ? '결과 보기' : '다음';
+  document.getElementById('btn-next').disabled = answers[current] === null;
+}
+
+function selectOption(i) {
+  answers[current] = i;
+  document.querySelectorAll('.option-btn').forEach((b, idx) => {
+    b.classList.toggle('selected', idx === i);
+  });
+  document.getElementById('btn-next').disabled = false;
+}
+
+function nextQ() {
+  if (answers[current] === null) return;
+  if (current < 11) {
+    current++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function prevQ() {
+  if (current > 0) { current--; renderQuestion(); }
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'flex';
+
+  const total = answers.reduce((sum, ans, qi) => sum + questions[qi].options[ans].score, 0);
+  document.getElementById('result-score').textContent = (total >= 0 ? '+' : '') + total;
+
+  const grade = grades.find(g => total >= g.min && total <= g.max) || grades[grades.length-1];
+  document.getElementById('result-title').textContent = grade.label;
+  document.getElementById('result-desc').textContent = grade.desc;
+
+  const pct = ((total + 24) / 48) * 100;
+  document.getElementById('result-meter').style.width = Math.max(4, pct) + '%';
+
+  const gc = document.getElementById('grade-cards');
+  gc.innerHTML = '';
+  grades.forEach(g => {
+    const row = document.createElement('div');
+    row.className = 'grade-row' + (g.label === grade.label ? ' current' : '');
+    row.innerHTML = `<div class="grade-dot"></div><div class="grade-name">${g.label}</div><div class="grade-range">${g.min >= 0 ? '+' : ''}${g.min} ~ ${g.max >= 0 ? '+' : ''}${g.max}점</div>`;
+    gc.appendChild(row);
+  });
+}
+
+function retryTest() {
+  current = 0;
+  answers = new Array(12).fill(null);
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'flex';
+}
+</script>
+</body>
+</html>
